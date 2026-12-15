@@ -8,7 +8,7 @@
   :root {
     --bg: #f5f4f1; --card: #ffffff; --text: #26302e; --muted: #7c8581;
     --accent: #2a9d8f; --accent-soft: #e6f3f0; --border: #e6e5e0;
-    --danger: #b5714f; --danger-soft: #f7ece6; --exhale: #c08552;
+    --danger: #b5714f; --danger-soft: #f7ece6; --exhale: #c08552; --hold: #7d8b96;
   }
   * { box-sizing: border-box; }
   body {
@@ -19,50 +19,67 @@
   }
   .app {
     background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-    padding: 28px 34px 26px; width: 420px;
+    padding: 26px 32px 24px; width: 440px;
     box-shadow: 0 12px 44px rgba(20, 30, 60, 0.08);
   }
-  h1 { margin: 0 0 20px; font-size: 19px; font-weight: 700; text-align: center; letter-spacing: 0.5px; }
-  .setting {
-    display: flex; align-items: center; gap: 10px; background: var(--accent-soft);
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 22px;
+  h1 { margin: 0 0 18px; font-size: 19px; font-weight: 700; text-align: center; letter-spacing: 0.5px; }
+
+  .section-title { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 8px; letter-spacing: 0.5px; }
+
+  /* 呼吸法预设与时长 */
+  .preset-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .preset-row select, .total-row select, .noise-row select {
+    flex: 1; min-width: 0; padding: 8px 9px; font-size: 13px;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: #fff; color: var(--text); outline: none;
   }
-  .setting label { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .preset-row select:focus, .total-row select:focus, .noise-row select:focus { border-color: var(--accent); }
+
+  .setting {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--accent-soft); border-radius: 12px; padding: 11px 10px;
+  }
+  .setting .seg { display: flex; align-items: center; gap: 4px; }
+  .setting label { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .setting input {
-    width: 54px; padding: 7px 8px; font-size: 16px; text-align: center;
-    border: 1px solid #c3ded8; border-radius: 8px; background: #fff; color: var(--text); outline: none;
+    width: 44px; padding: 6px 4px; font-size: 14px; text-align: center;
+    border: 1px solid #c3ded8; border-radius: 7px; background: #fff; color: var(--text); outline: none;
   }
   .setting input:focus { border-color: var(--accent); }
-  .setting .unit { font-size: 14px; color: var(--muted); }
-  .setting button {
-    margin-left: auto; padding: 8px 14px; font-size: 14px; font-weight: 600;
-    color: #fff; background: var(--accent); border: none; border-radius: 8px; cursor: pointer;
-  }
-  .setting button:active { transform: scale(0.97); }
-  .ring-wrap { position: relative; width: 210px; height: 210px; margin: 0 auto 6px; }
-  .ring-wrap svg { transform: rotate(-90deg); }
-  .ring-track { fill: none; stroke: #eae8e3; stroke-width: 12; }
+  .setting .unit { font-size: 12px; color: var(--muted); }
+
+  /* 呼吸圆 + 圆环 */
+  .ring-wrap { position: relative; width: 210px; height: 210px; margin: 8px auto 0; }
+  .ring-wrap svg { transform: rotate(-90deg); position: absolute; inset: 0; }
+  .ring-track { fill: none; stroke: #eae8e3; stroke-width: 10; }
   .ring-progress {
-    fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round;
+    fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
     transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
+  }
+  .breath-circle {
+    position: absolute; left: 50%; top: 50%; width: 140px; height: 140px;
+    margin: -70px 0 0 -70px; border-radius: 50%;
+    background: var(--accent-soft); border: 2px solid var(--accent);
+    transform: scale(0.55); opacity: 0.85; transition: background 0.3s, border-color 0.3s;
+    will-change: transform;
   }
   .time {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
+    align-items: center; justify-content: center; pointer-events: none;
   }
   .phase-text {
     font-size: 17px; font-weight: 700; color: var(--accent);
     letter-spacing: 4px; margin-bottom: 4px; transition: color 0.3s;
   }
   .phase-text.exhale { color: var(--exhale); }
-  .time-num { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-  .time-label { font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
-  .counter { text-align: center; margin: 12px 0 20px; }
+  .phase-text.hold { color: var(--hold); }
+  .time-num { font-size: 54px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .time-label { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+  .counter { text-align: center; margin: 10px 0 14px; }
   .counter .cap { font-size: 13px; color: var(--muted); }
-  .counter .num {
-    font-size: 32px; font-weight: 700; color: var(--accent);
-    font-variant-numeric: tabular-nums; margin-left: 8px;
-  }
+  .counter .num { font-size: 30px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; margin-left: 8px; }
+
   .controls { display: flex; gap: 12px; }
   .controls button {
     flex: 1; padding: 12px 0; font-size: 15px; font-weight: 600;
@@ -72,58 +89,45 @@
   .btn-main { background: var(--accent); color: #fff; }
   .btn-reset { background: var(--danger-soft); color: var(--danger); border-color: #ecd9cd !important; }
 
-  .section-title {
-    font-size: 12px; color: var(--muted); font-weight: 600;
-    margin: 18px 0 8px; letter-spacing: 0.5px;
+  .noise-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .noise-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .noise-row select { flex: 1; }
+  .noise-row input[type=range] { width: 74px; accent-color: var(--accent); }
+  .vib-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 12px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
   }
-  .src-switch { display: flex; gap: 8px; }
-  .src-switch button {
-    flex: 1; padding: 9px 0; font-size: 14px; font-weight: 600; cursor: pointer;
-    border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--muted);
-  }
-  .src-switch button.on { background: var(--accent-soft); color: var(--accent); border-color: #b8ddd6; }
+  .vib-row input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
 
-  .seg-list { display: flex; flex-direction: column; gap: 7px; }
-  .seg {
-    display: flex; align-items: center; gap: 6px; padding: 7px 9px;
-    border: 1px solid var(--border); border-radius: 9px; background: #fafbfc;
-  }
-  .seg .name { font-size: 13px; font-weight: 600; width: 42px; }
-  .seg .tag {
-    font-size: 11px; padding: 2px 7px; border-radius: 20px; font-weight: 600;
-    background: #eae8e3; color: #9aa1ad; white-space: nowrap;
-  }
-  .seg .tag.in { background: #e6f3f0; color: var(--accent); }
-  .seg .tag.out { background: #f7ece6; color: var(--exhale); }
-  .seg button {
-    font-size: 12px; padding: 5px 9px; border-radius: 7px; cursor: pointer;
-    border: 1px solid var(--border); background: #fff; color: var(--muted);
-  }
-  .seg button:active { transform: scale(0.96); }
-  .seg .play { color: var(--accent); border-color: #bcdcd5; }
-  .seg .spacer { flex: 1; }
-  .hint { font-size: 11px; color: #9aa1ad; line-height: 1.5; margin-top: 8px; text-align: center; }
-  .mandarin-box {
-    display: none; padding: 12px; border: 1px solid var(--border);
-    border-radius: 9px; background: #fafbfc; font-size: 13px; color: var(--muted); text-align: center;
-  }
-  .mandarin-box button {
-    margin-left: 8px; padding: 5px 12px; font-size: 12px; font-weight: 600;
-    color: var(--accent); background: var(--accent-soft); border: none; border-radius: 7px; cursor: pointer;
-  }
+  .total-row { display: none; }
 </style>
 </head>
 <body>
 <div class="app">
   <h1>观呼吸冥想</h1>
 
+  <div class="preset-row">
+    <select id="presetSel" title="呼吸法预设">
+      <option value="relax">放松呼吸 · 6-6</option>
+      <option value="478">4-7-8 助眠 · 4-7-8</option>
+      <option value="box">箱式呼吸 · 4-4-4-4</option>
+      <option value="coherence">协调呼吸 · 5-5</option>
+      <option value="custom">自定义</option>
+    </select>
+    <select id="totalSel" title="总时长">
+      <option value="0">不限时长</option>
+      <option value="5">5 分钟</option>
+      <option value="10">10 分钟</option>
+      <option value="15">15 分钟</option>
+      <option value="20">20 分钟</option>
+    </select>
+  </div>
+
   <div class="setting">
-    <label for="inhaleInput">吸气</label>
-    <input id="inhaleInput" type="number" min="1" max="3600" step="1" value="6">
-    <span class="unit">秒</span>
-    <label for="exhaleInput">呼气</label>
-    <input id="exhaleInput" type="number" min="1" max="3600" step="1" value="6">
-    <span class="unit">秒</span>
+    <span class="seg"><label>吸气</label><input id="inhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span>
+    <span class="seg"><label>屏息</label><input id="hold1Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span>
+    <span class="seg"><label>呼气</label><input id="exhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span>
+    <span class="seg"><label>再屏</label><input id="hold2Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span>
   </div>
 
   <div class="ring-wrap">
@@ -131,10 +135,11 @@
       <circle class="ring-track" cx="105" cy="105" r="92"></circle>
       <circle class="ring-progress" id="ring" cx="105" cy="105" r="92"></circle>
     </svg>
+    <div class="breath-circle" id="breathCircle"></div>
     <div class="time">
-      <div class="phase-text" id="phaseText">吸气</div>
+      <div class="phase-text" id="phaseText">准备</div>
       <div class="time-num" id="timeNum">0</div>
-      <div class="time-label">已过秒数</div>
+      <div class="time-label" id="timeLabel">本阶段秒数</div>
     </div>
   </div>
 
@@ -148,6 +153,23 @@
     <button class="btn-main" id="startBtn">开始</button>
     <button class="btn-reset" id="resetBtn">重新开始</button>
   </div>
+
+  <div class="noise-row">
+    <label for="noiseSel">白噪音</label>
+    <select id="noiseSel" title="背景音">
+      <option value="off">关闭</option>
+      <option value="rain">雨声</option>
+      <option value="wave">海浪</option>
+      <option value="wind">风声</option>
+      <option value="pink">粉噪音</option>
+    </select>
+    <input type="range" id="noiseVol" min="0" max="100" value="35" title="音量">
+  </div>
+
+  <label class="vib-row">
+    <input type="checkbox" id="vibChk" checked>
+    阶段切换时轻震一下（部分手机不支持）
+  </label>
 </div>
 
 <script>
@@ -159,29 +181,54 @@
     4: "data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBtcDQyaXNvbQAAA5Jtb292AAAAbG12aGQAAAAA50WDcudFg3IAAD6AAABMAAABAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAACJHRyYWsAAABcdGtoZAAAAAfnRYNy50WDcgAAAAEAAAAAAABMAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAcBtZGlhAAAAIG1kaGQAAAAA50WDcudFg3IAAD6AAABMAAAAAAAAAAAiaGRscgAAAAAAAAAAc291bgAAAAAAAAAAAAAAAAAAAAABdm1pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABOnN0YmwAAAB2c3RzZAAAAAAAAAABAAAAZm1wNGEAAAAAAAAAAQAAAAAAAAAAAAIAEAAAAAA+gAAAAAAAM2VzZHMAAAAAA4CAgCIAAAAEgICAFEAUABgAAABteAAAXcAFgICAAhQIBoCAgAECAAAAD3NidGQAAAAASTE2AAAAGHN0dHMAAAAAAAAAAQAAABMAAAQAAAAAKHN0c2MAAAAAAAAAAgAAAAEAAAAIAAAAAQAAAAMAAAADAAAAAQAAAGBzdHN6AAAAAAAAAAAAAAATAAAABAAAAJsAAADsAAAA9gAAALsAAADDAAAAuwAAAPAAAAGnAAABOwAAAOQAAADhAAAA3AAAAMEAAADOAAAAyQAAAMkAAADDAAAAtQAAABxzdGNvAAAAAAAAAAMAABAAAAAVqgAAHYUAAAD6dWR0YQAAAPJtZXRhAAAAAAAAACJoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAADEaWxzdAAAALwtLS0tAAAAHG1lYW4AAAAAY29tLmFwcGxlLmlUdW5lcwAAABRuYW1lAAAAAGlUdW5TTVBCAAAAhGRhdGEAAAABAAAAACAwMDAwMDAwMCAwMDAwMDg0MCAwMDAwMDIyMCAwMDAwMDAwMDAwMDA0MUEwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwIDAwMDAwMDAwAAAMSmZyZWUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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"
   };
 
-  var inhaleInput=document.getElementById('inhaleInput'), exhaleInput=document.getElementById('exhaleInput');
-  var timeNum=document.getElementById('timeNum'), countNum=document.getElementById('countNum');
+  var presetSel=document.getElementById('presetSel'), totalSel=document.getElementById('totalSel');
+  var inhaleInput=document.getElementById('inhaleInput'), hold1Input=document.getElementById('hold1Input');
+  var exhaleInput=document.getElementById('exhaleInput'), hold2Input=document.getElementById('hold2Input');
+  var timeNum=document.getElementById('timeNum'), timeLabel=document.getElementById('timeLabel');
+  var countNum=document.getElementById('countNum'), phaseText=document.getElementById('phaseText');
   var startBtn=document.getElementById('startBtn'), resetBtn=document.getElementById('resetBtn');
-  var phaseText=document.getElementById('phaseText'), ring=document.getElementById('ring');
+  var noiseSel=document.getElementById('noiseSel'), noiseVol=document.getElementById('noiseVol');
+  var vibChk=document.getElementById('vibChk'), ring=document.getElementById('ring');
+  var breathCircle=document.getElementById('breathCircle');
 
   var R=92, C=2*Math.PI*R;
   ring.style.strokeDasharray=C;
 
-  var CONFIG='timerCfg_v2';
+  var CONFIG='timerCfg_v3';
   function loadCfg(){ try{ return JSON.parse(localStorage.getItem(CONFIG)||'{}')||{}; }catch(e){ return {}; } }
   var cfg=loadCfg();
-  var inhaleDur = (isFinite(cfg.inhaleDur) && cfg.inhaleDur>0) ? cfg.inhaleDur : 6000;
-  var exhaleDur = (isFinite(cfg.exhaleDur) && cfg.exhaleDur>0) ? cfg.exhaleDur : 6000;
-  var cycleDur = inhaleDur + exhaleDur;
+  var preset = cfg.preset || 'relax';
+  var inhaleSec = isFinite(cfg.inhaleSec) ? cfg.inhaleSec : 6;
+  var hold1Sec = isFinite(cfg.hold1Sec) ? cfg.hold1Sec : 0;
+  var exhaleSec = isFinite(cfg.exhaleSec) ? cfg.exhaleSec : 6;
+  var hold2Sec = isFinite(cfg.hold2Sec) ? cfg.hold2Sec : 0;
+  var totalMin = isFinite(cfg.totalMin) ? cfg.totalMin : 0;
+  var noiseType = cfg.noiseType || 'off';
+  var noiseLevel = isFinite(cfg.noiseLevel) ? cfg.noiseLevel : 35;
+  var vibOn = cfg.vibOn !== false;
   var inhaleSeg = isFinite(cfg.inhaleSeg) ? cfg.inhaleSeg : 1;
   var exhaleSeg = isFinite(cfg.exhaleSeg) ? cfg.exhaleSeg : 2;
-  var elapsed=0, count=0, running=false, last=0;
-  var currentPhase=null;
-  function saveCfg(){
-    try{ localStorage.setItem(CONFIG, JSON.stringify({inhaleDur:inhaleDur,exhaleDur:exhaleDur,inhaleSeg:inhaleSeg,exhaleSeg:exhaleSeg})); }catch(e){}
-  }
-  var audio=new Audio();
 
+  function saveCfg(){
+    try{ localStorage.setItem(CONFIG, JSON.stringify({
+      preset:preset, inhaleSec:inhaleSec, hold1Sec:hold1Sec, exhaleSec:exhaleSec,
+      hold2Sec:hold2Sec, totalMin:totalMin, noiseType:noiseType, noiseLevel:noiseLevel,
+      vibOn:vibOn, inhaleSeg:inhaleSeg, exhaleSeg:exhaleSeg
+    })); }catch(e){}
+  }
+
+  var phases=[];
+  function buildPhases(){
+    phases=[];
+    if(inhaleSec>0) phases.push({type:'inhale',sec:inhaleSec,seg:inhaleSeg});
+    if(hold1Sec>0) phases.push({type:'hold',sec:hold1Sec,seg:0});
+    if(exhaleSec>0) phases.push({type:'exhale',sec:exhaleSec,seg:exhaleSeg});
+    if(hold2Sec>0) phases.push({type:'hold',sec:hold2Sec,seg:0});
+    if(!phases.length) phases.push({type:'inhale',sec:1,seg:inhaleSeg});
+  }
+  buildPhases();
+
+  var audio=new Audio();
   function b64ToBlob(b64, mime){
     var bin=atob(b64), len=bin.length, arr=new Uint8Array(len);
     for(var i=0;i<len;i++) arr[i]=bin.charCodeAt(i);
@@ -196,70 +243,201 @@
     return blobCache[n];
   }
   function playSeg(n){
+    if(!n) return;
     try{
-      audio.pause();
-      audio.src=getBlobUrl(n);
-      audio.currentTime=0;
-      var p=audio.play();
-      if(p && p.catch) p.catch(function(){});
+      audio.pause(); audio.src=getBlobUrl(n); audio.currentTime=0;
+      var p=audio.play(); if(p && p.catch) p.catch(function(){});
     }catch(e){}
   }
-  function announce(text, seg){
-    if(seg) playSeg(seg);
+
+  // 白噪音：Web Audio 程序化生成，无需外部文件
+  var naCtx=null, naNodes=null;
+  function makeNoiseBuffer(type){
+    var sr=naCtx.sampleRate, len=sr*4;
+    var buf=naCtx.createBuffer(1,len,sr), d=buf.getChannelData(0);
+    if(type==='pink'){
+      var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for(var i=0;i<len;i++){
+        var w=Math.random()*2-1;
+        b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+        b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+        b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+        d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;
+        b6=w*0.115926;
+      }
+    } else if(type==='wave'){
+      var last=0;
+      for(var j=0;j<len;j++){
+        var w2=Math.random()*2-1;
+        last=(last+0.02*w2)/1.02; d[j]=last*3.5;
+      }
+    } else {
+      for(var k=0;k<len;k++) d[k]=Math.random()*2-1;
+    }
+    return buf;
   }
-  function stopAll(){
-    try{audio.pause();}catch(e){}
+  function startNoise(){
+    stopNoise();
+    if(noiseType==='off') return;
+    try{
+      if(!naCtx) naCtx=new (window.AudioContext||window.webkitAudioContext)();
+      var src=naCtx.createBufferSource();
+      src.buffer=makeNoiseBuffer(noiseType); src.loop=true;
+      var filter=naCtx.createBiquadFilter();
+      var gain=naCtx.createGain();
+      var vol=(noiseLevel/100)*0.28;
+      gain.gain.value=vol;
+      if(noiseType==='rain'){ filter.type='lowpass'; filter.frequency.value=2600; }
+      else if(noiseType==='wave'){ filter.type='lowpass'; filter.frequency.value=700; }
+      else if(noiseType==='wind'){ filter.type='bandpass'; filter.frequency.value=500; filter.Q.value=0.6; }
+      else { filter.type='lowpass'; filter.frequency.value=5000; }
+      src.connect(filter); filter.connect(gain); gain.connect(naCtx.destination);
+      src.start();
+      var lfo=null, lfoGain=null;
+      if(noiseType==='wave' || noiseType==='wind'){
+        lfo=naCtx.createOscillator(); lfo.frequency.value=(noiseType==='wave')?0.11:0.2;
+        lfoGain=naCtx.createGain(); lfoGain.gain.value=vol*0.7;
+        lfo.connect(lfoGain); lfoGain.connect(gain.gain); lfo.start();
+      }
+      naNodes={src:src,lfo:lfo,gain:gain};
+    }catch(e){}
+  }
+  function stopNoise(){
+    if(!naNodes) return;
+    try{ naNodes.src.stop(); }catch(e){}
+    try{ if(naNodes.lfo) naNodes.lfo.stop(); }catch(e){}
+    naNodes=null;
+  }
+  function vibrate(){
+    if(!vibOn || !navigator.vibrate) return;
+    try{ navigator.vibrate(45); }catch(e){}
   }
 
-  function updatePhase(silent){
-    var p = elapsed < inhaleDur ? 'inhale' : 'exhale';
-    if(p===currentPhase) return;
-    currentPhase=p;
-    if(p==='inhale'){
-      phaseText.textContent='吸气'; phaseText.classList.remove('exhale'); ring.style.stroke='#2a9d8f';
-    }else{
-      phaseText.textContent='呼气'; phaseText.classList.add('exhale'); ring.style.stroke='#c08552';
-    }
-    if(!silent) announce(p==='inhale'?'吸气':'呼气', p==='inhale'?inhaleSeg:exhaleSeg);
+  var phaseIdx=0, phaseElapsed=0, cycleElapsed=0, totalElapsed=0;
+  var running=false, last=0, finished=false;
+
+  function phaseColor(t){ return t==='inhale' ? '#2a9d8f' : (t==='exhale' ? '#c08552' : '#7d8b96'); }
+  function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
+
+  function onPhaseEnter(silent){
+    var p=phases[phaseIdx];
+    phaseText.textContent=finished ? '完成' : phaseName(p.type);
+    phaseText.classList.toggle('exhale', p.type==='exhale');
+    phaseText.classList.toggle('hold', p.type==='hold');
+    ring.style.stroke=phaseColor(p.type);
+    breathCircle.style.background=p.type==='inhale' ? 'var(--accent-soft)' : (p.type==='exhale' ? 'var(--danger-soft)' : '#eef0f2');
+    breathCircle.style.borderColor=phaseColor(p.type);
+    if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
+
   function render(){
-    timeNum.textContent=Math.floor(elapsed/1000);
-    countNum.textContent=count;
-    var ratio=Math.max(0,Math.min(1,elapsed/cycleDur));
+    var p=phases[phaseIdx];
+    var totalSec=0; for(var i=0;i<phases.length;i++) totalSec+=phases[i].sec;
+    var ratio=Math.max(0,Math.min(1,(cycleElapsed%totalSec)/totalSec));
     ring.style.strokeDashoffset=C*(1-ratio);
+    if(finished){
+      timeNum.textContent='—'; timeLabel.textContent='本次完成';
+      breathCircle.style.transform='scale(0.6)';
+      return;
+    }
+    timeLabel.textContent = totalMin>0 ? ('本阶段秒数 · 剩 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '本阶段秒数';
+    timeNum.textContent=Math.floor(phaseElapsed/1000);
+    var pr=Math.max(0,Math.min(1,phaseElapsed/(p.sec*1000)));
+    var scale;
+    if(p.type==='inhale') scale=0.55+0.45*pr;
+    else if(p.type==='exhale') scale=1-0.45*pr;
+    else scale = (phaseIdx>0 && phases[phaseIdx-1].type==='inhale') ? 1 : 0.55;
+    breathCircle.style.transform='scale('+scale.toFixed(3)+')';
   }
+
+  function finish(){
+    running=false; finished=true;
+    startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
+    try{ audio.pause(); }catch(e){}
+    phaseText.textContent='完成'; phaseText.classList.remove('exhale','hold');
+    ring.style.stroke='#2a9d8f';
+    onPhaseEnter(true);
+    render();
+  }
+
   function tick(now){
     if(!running) return;
-    elapsed += now-last; last=now;
-    while(elapsed>=cycleDur && cycleDur>0){ elapsed-=cycleDur; count++; }
-    updatePhase(false); render();
+    var dt=now-last; last=now;
+    phaseElapsed+=dt; cycleElapsed+=dt; totalElapsed+=dt;
+    if(totalMin>0 && totalElapsed>=totalMin*60000){ finish(); return; }
+    var guard=0;
+    while(phaseElapsed>=phases[phaseIdx].sec*1000 && guard++<30){
+      phaseElapsed-=phases[phaseIdx].sec*1000;
+      phaseIdx=(phaseIdx+1)%phases.length;
+      if(phaseIdx===0) count++;
+      onPhaseEnter(false);
+    }
+    render();
     requestAnimationFrame(tick);
   }
-  startBtn.onclick=function(){
-    if(running){ running=false; startBtn.textContent='开始'; startBtn.style.background='var(--accent)'; stopAll(); }
-    else{ running=true; last=performance.now(); startBtn.textContent='暂停'; startBtn.style.background='#c08552';
-      currentPhase=null; updatePhase(false); requestAnimationFrame(tick); }
-  };
-  resetBtn.onclick=function(){
-    running=false; count=0; elapsed=0;
-    startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
-    stopAll(); currentPhase=null; updatePhase(true); render();
-  };
-  function applyDurations(){
-    var vi=parseFloat(inhaleInput.value), ve=parseFloat(exhaleInput.value);
-    if(!isFinite(vi)||vi<1){vi=1;inhaleInput.value=1;}
-    if(!isFinite(ve)||ve<1){ve=1;exhaleInput.value=1;}
-    inhaleDur=vi*1000; exhaleDur=ve*1000; cycleDur=inhaleDur+exhaleDur;
-    elapsed=0; saveCfg();
-    stopAll(); currentPhase=null; updatePhase(running?false:true); render();
-  }
-  inhaleInput.addEventListener('change', applyDurations);
-  exhaleInput.addEventListener('change', applyDurations);
 
-  // 恢复上次设置
-  inhaleInput.value = Math.round(inhaleDur/1000);
-  exhaleInput.value = Math.round(exhaleDur/1000);
-  updatePhase(true); render();
+  function reset(){
+    running=false; finished=false;
+    phaseIdx=0; phaseElapsed=0; cycleElapsed=0; totalElapsed=0;
+    startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
+    try{ audio.pause(); }catch(e){}
+    onPhaseEnter(true); render();
+  }
+
+  startBtn.onclick=function(){
+    if(finished) reset();
+    if(running){
+      running=false; startBtn.textContent='继续'; startBtn.style.background='var(--accent)';
+      try{ audio.pause(); }catch(e){}
+    } else {
+      running=true; last=performance.now();
+      startBtn.textContent='暂停'; startBtn.style.background='var(--exhale)';
+      onPhaseEnter(false); requestAnimationFrame(tick);
+    }
+  };
+  resetBtn.onclick=function(){ reset(); };
+
+  var presets={
+    relax:{i:6,h1:0,e:6,h2:0},
+    '478':{i:4,h1:7,e:8,h2:0},
+    box:{i:4,h1:4,e:4,h2:4},
+    coherence:{i:5,h1:0,e:5,h2:0}
+  };
+  function applyPreset(name){
+    var p=presets[name]; if(!p) return;
+    inhaleSec=p.i; hold1Sec=p.h1; exhaleSec=p.e; hold2Sec=p.h2;
+    inhaleInput.value=p.i; hold1Input.value=p.h1; exhaleInput.value=p.e; hold2Input.value=p.h2;
+    preset=name; saveCfg(); buildPhases(); reset();
+  }
+  function readTimes(){
+    inhaleSec=Math.max(1,parseInt(inhaleInput.value,10)||1);
+    hold1Sec=Math.max(0,parseInt(hold1Input.value,10)||0);
+    exhaleSec=Math.max(1,parseInt(exhaleInput.value,10)||1);
+    hold2Sec=Math.max(0,parseInt(hold2Input.value,10)||0);
+    inhaleInput.value=inhaleSec; hold1Input.value=hold1Sec;
+    exhaleInput.value=exhaleSec; hold2Input.value=hold2Sec;
+    preset='custom'; presetSel.value='custom'; saveCfg(); buildPhases(); reset();
+  }
+  [inhaleInput,hold1Input,exhaleInput,hold2Input].forEach(function(el){
+    el.addEventListener('change', readTimes);
+  });
+  presetSel.onchange=function(){ if(this.value==='custom') return; applyPreset(this.value); };
+  totalSel.onchange=function(){ totalMin=parseInt(this.value,10)||0; saveCfg(); reset(); };
+  noiseSel.onchange=function(){ noiseType=this.value; saveCfg(); if(running) startNoise(); else stopNoise(); };
+  noiseVol.oninput=function(){
+    noiseLevel=parseInt(this.value,10);
+    if(naNodes && naCtx) naNodes.gain.gain.value=(noiseLevel/100)*0.28;
+    saveCfg();
+  };
+  vibChk.onchange=function(){ vibOn=this.checked; saveCfg(); };
+
+  // 恢复设置
+  presetSel.value=preset;
+  inhaleInput.value=inhaleSec; hold1Input.value=hold1Sec;
+  exhaleInput.value=exhaleSec; hold2Input.value=hold2Sec;
+  totalSel.value=String(totalMin);
+  noiseSel.value=noiseType; noiseVol.value=noiseLevel; vibChk.checked=vibOn;
+  buildPhases(); onPhaseEnter(true); render();
 })();
 </script>
 </body>
