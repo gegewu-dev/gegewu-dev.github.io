@@ -433,14 +433,12 @@
     if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
 
-  var cacheLeft=null, cacheLabel='', cacheColor='', cacheStep=-1;
+  var cacheLeft=null, cacheLabel='', cacheColor='';
   function render(){
     var p=phases[phaseIdx];
     var totalSec=0; for(var i=0;i<phases.length;i++) totalSec+=phases[i].sec;
-    var ratio=Math.max(0,Math.min(1,(cycleElapsed%totalSec)/totalSec));
-    // 按整秒整格推进：每秒最多写一次宽度，避免逐帧重绘闪烁
-    var stepW=Math.round(ratio*100);
-    if(stepW!==cacheStep){ progressFill.style.width=stepW+'%'; cacheStep=stepW; }
+    var cycleMs=totalSec*1000; var ratio=Math.max(0,Math.min(1,(cycleElapsed%cycleMs)/cycleMs));
+    progressFill.style.width=(ratio*100).toFixed(1)+'%';
     if(finished){
       if(cacheLeft!=='—'){ timeNum.textContent='—'; cacheLeft='—'; }
       if(cacheLabel!=='本次完成'){ timeLabel.textContent='本次完成'; cacheLabel='本次完成'; }
@@ -467,7 +465,7 @@
     startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
     try{ audio.pause(); }catch(e){}
     phaseText.textContent='完成'; phaseText.classList.remove('exhale','hold');
-    progressFill.style.background='#2a9d8f'; if(cacheStep!==100){ progressFill.style.width='100%'; cacheStep=100; }
+    progressFill.style.background='#2a9d8f'; progressFill.style.width='100%';
     onPhaseEnter(true);
     render();
   }
@@ -507,7 +505,7 @@
     } else {
       running=true; last=performance.now();
       startBtn.textContent='暂停'; startBtn.style.background='var(--exhale)';
-      onPhaseEnter(false); stopTimer(); timerId=setInterval(tick, 200);
+      onPhaseEnter(false); stopTimer(); timerId=setInterval(tick, 50);
     }
   };
   resetBtn.onclick=function(){ reset(); };
