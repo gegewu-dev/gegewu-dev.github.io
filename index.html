@@ -6,9 +6,9 @@
 <title>观呼吸冥想</title>
 <style>
   :root {
-    --bg: #f5f4f1; --card: #ffffff; --text: #26302e; --muted: #7c8581;
-    --accent: #2a9d8f; --accent-soft: #e6f3f0; --border: #e6e5e0;
-    --danger: #b5714f; --danger-soft: #f7ece6; --exhale: #c08552; --hold: #7d8b96;
+    --bg: #f4f5f7; --card: #ffffff; --text: #26303c; --muted: #7b8794;
+    --accent: #4a7fb5; --accent-soft: #e8f0f8; --border: #e4e8ec;
+    --danger: #a98852; --danger-soft: #f7f1e6; --exhale: #c9a063; --hold: #7f8b99;
   }
   * { box-sizing: border-box; }
   body {
@@ -29,11 +29,20 @@
   /* 呼吸法预设与时长 */
   .preset-row { display: flex; gap: 8px; margin-bottom: 10px; }
   .preset-row select, .total-row select, .noise-row select {
-    flex: 1; min-width: 0; padding: 8px 9px; font-size: 13px;
-    border: 1px solid var(--border); border-radius: 9px;
-    background: #fff; color: var(--text); outline: none;
+    flex: 1; min-width: 0; padding: 10px 30px 10px 12px; font-size: 13px; font-weight: 600;
+    border: 1px solid #d6dee6; border-radius: 11px;
+    background-color: #fff; color: var(--text); outline: none; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' fill='none' stroke='%237b8794' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    box-shadow: inset 0 1px 2px rgba(30,50,80,0.04), 0 1px 2px rgba(30,50,80,0.03);
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .preset-row select:focus, .total-row select:focus, .noise-row select:focus { border-color: var(--accent); }
+  .preset-row select:hover, .total-row select:hover, .noise-row select:hover { border-color: #b9c8d8; }
+  .preset-row select:focus, .total-row select:focus, .noise-row select:focus {
+    border-color: var(--accent);
+    box-shadow: inset 0 1px 2px rgba(30,50,80,0.04), 0 0 0 3px rgba(74,127,181,0.14);
+  }
 
   .setting {
     display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -57,7 +66,7 @@
   }
   .progress-fill {
     width: 0%; height: 100%; border-radius: 6px;
-    background: #2a9d8f; transition: none;
+    background: #4a7fb5; transition: none;
   }
   .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
   .sky-ring { fill: none; stroke-width: 1.3; }
@@ -405,7 +414,7 @@
     }
   }
 
-  function phaseColor(t){ return t==='inhale' ? '#2a9d8f' : (t==='exhale' ? '#c08552' : '#7d8b96'); }
+  function phaseColor(t){ return t==='inhale' ? '#4a7fb5' : (t==='exhale' ? '#c9a063' : '#7f8b99'); }
   function hexRgb(h){
     var n=parseInt(h.slice(1),16);
     return [(n>>16)&255,(n>>8)&255,n&255];
@@ -417,7 +426,7 @@
   // 外圈颜色：随整轮进度做闭环余弦渐变，首尾同色，任何时刻都不跳变
   function ringColorAt(ratio){
     var t=(1-Math.cos(2*Math.PI*ratio))/2;   // 0->1->0 平滑闭环
-    return mixColor('#2a9d8f','#c08552',t);
+    return mixColor('#4a7fb5','#c9a063',t);
   }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
@@ -427,9 +436,9 @@
     phaseText.classList.toggle('exhale', p.type==='exhale');
     phaseText.classList.toggle('hold', p.type==='hold');
     var warm = (p.type==='exhale');
-    var core = warm ? ['#ffe6c8','#d8ad86','#9a7a63'] : ['#c9d8ff','#8fa9ec','#6f8fd8'];
+    var core = warm ? ['#f7e6c8','#d9bc86','#a08a5f'] : ['#c9dcff','#8fb0ec','#6f95d8'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
-    skyRing.setAttribute('stroke', warm ? '#d9b9a0' : '#9fb4e0');
+    skyRing.setAttribute('stroke', warm ? '#d9bf94' : '#9fb6e0');
     if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
 
@@ -442,7 +451,7 @@
     if(finished){
       if(cacheLeft!=='—'){ timeNum.textContent='—'; cacheLeft='—'; }
       if(cacheLabel!=='本次完成'){ timeLabel.textContent='本次完成'; cacheLabel='本次完成'; }
-      if(cacheColor!=='#2a9d8f'){ progressFill.style.background='#2a9d8f'; cacheColor='#2a9d8f'; }
+      if(cacheColor!=='#4a7fb5'){ progressFill.style.background='#4a7fb5'; cacheColor='#4a7fb5'; }
       setHaloScale(0.6,0);
       return;
     }
@@ -465,7 +474,7 @@
     startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
     try{ audio.pause(); }catch(e){}
     phaseText.textContent='完成'; phaseText.classList.remove('exhale','hold');
-    progressFill.style.background='#2a9d8f'; progressFill.style.width='100%';
+    progressFill.style.background='#4a7fb5'; progressFill.style.width='100%';
     onPhaseEnter(true);
     render();
   }
@@ -480,7 +489,7 @@
     while(phaseElapsed>=phases[phaseIdx].sec*1000 && guard++<30){
       phaseElapsed-=phases[phaseIdx].sec*1000;
       phaseIdx=(phaseIdx+1)%phases.length;
-      if(phaseIdx===0) count++;
+      if(phaseIdx===phases.length-1) count++;   // 完成一轮的最后一个阶段(呼气)时计数
       onPhaseEnter(false);
     }
     render();
