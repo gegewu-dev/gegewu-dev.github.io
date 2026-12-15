@@ -54,7 +54,7 @@
   .ring-track { fill: none; stroke: #eae8e3; stroke-width: 10; }
   .ring-progress {
     fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
-    transition: none;
+    transition: stroke-dashoffset 0.06s linear;
   }
   .breath-art { position: absolute; inset: 0; pointer-events: none; }
   .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
@@ -151,7 +151,7 @@
       </defs>
       <circle cx="105" cy="105" r="76" fill="url(#skyGrad)"/>
       <g clip-path="url(#skyClip)">
-        <g class="layer" id="nebulaLayer" filter="url(#starBlur)">
+        <g class="layer" id="nebulaLayer">
           <circle cx="105" cy="105" r="72" fill="url(#nebulaGrad)"/>
         </g>
         <g class="layer" id="starFar"></g>
@@ -436,22 +436,26 @@
     if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
 
+  var cacheLeft=null, cacheLabel='', cacheColor='';
   function render(){
     var p=phases[phaseIdx];
     var totalSec=0; for(var i=0;i<phases.length;i++) totalSec+=phases[i].sec;
     var ratio=Math.max(0,Math.min(1,(cycleElapsed%totalSec)/totalSec));
     ring.style.strokeDashoffset=C*(1-ratio);
     if(finished){
-      timeNum.textContent='—'; timeLabel.textContent='本次完成';
-      ring.style.stroke='#2a9d8f';
+      if(cacheLeft!=='—'){ timeNum.textContent='—'; cacheLeft='—'; }
+      if(cacheLabel!=='本次完成'){ timeLabel.textContent='本次完成'; cacheLabel='本次完成'; }
+      if(cacheColor!=='#2a9d8f'){ ring.style.stroke='#2a9d8f'; cacheColor='#2a9d8f'; }
       setHaloScale(0.6,0);
       return;
     }
     var pr=Math.max(0,Math.min(1,phaseElapsed/(p.sec*1000)));
-    ring.style.stroke=ringColorAt(ratio);
+    var col=ringColorAt(ratio);
+    if(col!==cacheColor){ ring.style.stroke=col; cacheColor=col; }
     var left=Math.max(0,Math.ceil((p.sec*1000-phaseElapsed)/1000));
-    timeNum.textContent=left;
-    timeLabel.textContent = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
+    if(left!==cacheLeft){ timeNum.textContent=left; cacheLeft=left; }
+    var lab = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
+    if(lab!==cacheLabel){ timeLabel.textContent=lab; cacheLabel=lab; }
     var scale;
     if(p.type==='inhale') scale=0.55+0.45*pr;
     else if(p.type==='exhale') scale=1-0.45*pr;
@@ -460,7 +464,7 @@
   }
 
   function finish(){
-    running=false; finished=true;
+    running=false; finished=true; stopTimer();
     startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
     try{ audio.pause(); }catch(e){}
     phaseText.textContent='完成'; phaseText.classList.remove('exhale','hold');
@@ -469,8 +473,9 @@
     render();
   }
 
-  function tick(now){
+  function tick(){
     if(!running) return;
+    var now=performance.now();
     var dt=now-last; last=now;
     phaseElapsed+=dt; cycleElapsed+=dt; totalElapsed+=dt;
     if(totalMin>0 && totalElapsed>=totalMin*60000){ finish(); return; }
@@ -482,26 +487,28 @@
       onPhaseEnter(false);
     }
     render();
-    requestAnimationFrame(tick);
   }
 
   function reset(){
-    running=false; finished=false;
+    running=false; finished=false; stopTimer();
     phaseIdx=0; phaseElapsed=0; cycleElapsed=0; totalElapsed=0;
     startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
     try{ audio.pause(); }catch(e){}
     onPhaseEnter(true); render();
   }
 
+  var timerId=null;
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
   startBtn.onclick=function(){
     if(finished) reset();
     if(running){
-      running=false; startBtn.textContent='继续'; startBtn.style.background='var(--accent)';
+      running=false; stopTimer();
+      startBtn.textContent='继续'; startBtn.style.background='var(--accent)';
       try{ audio.pause(); }catch(e){}
     } else {
       running=true; last=performance.now();
       startBtn.textContent='暂停'; startBtn.style.background='var(--exhale)';
-      onPhaseEnter(false); requestAnimationFrame(tick);
+      onPhaseEnter(false); stopTimer(); timerId=setInterval(tick, 50);
     }
   };
   resetBtn.onclick=function(){ reset(); };
