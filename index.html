@@ -58,9 +58,9 @@
   }
   .breath-art { position: absolute; inset: 0; pointer-events: none; }
   .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
-  .halo-core { fill: url(#haloGrad); }
-  .halo-ring { fill: none; stroke-width: 1.4; }
-  .halo-fill { opacity: 0.9; }
+  .halo-ring { fill: none; stroke-width: 1.2; }
+  .moon-glow { opacity: 0.95; }
+  .moon-spark { fill: #eaf3ff; }
   .time {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; pointer-events: none;
@@ -135,25 +135,32 @@
     </svg>
     <svg class="breath-art" width="210" height="210" viewBox="0 0 210 210">
       <defs>
-        <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
-          <stop id="hg0" offset="0%" stop-color="#2a9d8f" stop-opacity="0.30"/>
-          <stop id="hg1" offset="55%" stop-color="#2a9d8f" stop-opacity="0.10"/>
-          <stop id="hg2" offset="100%" stop-color="#2a9d8f" stop-opacity="0"/>
+        <radialGradient id="moonGrad" cx="42%" cy="38%" r="62%">
+          <stop id="mg0" offset="0%" stop-color="#fbfdff" stop-opacity="0.95"/>
+          <stop id="mg1" offset="42%" stop-color="#dfeafa" stop-opacity="0.55"/>
+          <stop id="mg2" offset="100%" stop-color="#a9c6e8" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop id="mgg0" offset="0%" stop-color="#dbe9ff" stop-opacity="0.42"/>
+          <stop id="mgg1" offset="60%" stop-color="#bcd4f2" stop-opacity="0.12"/>
+          <stop id="mgg2" offset="100%" stop-color="#9dbfe6" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="moonBlur" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.2"/>
+        </filter>
       </defs>
-      <g class="layer" id="haloOuter">
-        <circle class="halo-ring" id="haloRing3" cx="105" cy="105" r="86" stroke="#2a9d8f" stroke-opacity="0.18"/>
-        <circle class="halo-ring" id="haloRing4" cx="105" cy="105" r="76" stroke="#2a9d8f" stroke-opacity="0.24"/>
+      <g class="layer" id="moonHalo">
+        <circle class="moon-glow" cx="105" cy="105" r="84" fill="url(#moonGlow)"/>
       </g>
-      <g class="layer" id="haloFillLayer">
-        <circle class="halo-fill" cx="105" cy="105" r="70" fill="url(#haloGrad)"/>
+      <g class="layer" id="moonParticles"></g>
+      <g class="layer" id="moonRing">
+        <circle class="halo-ring" id="moonRingA" cx="105" cy="105" r="68" stroke="#cfe0f6" stroke-opacity="0.30"/>
       </g>
-      <g class="layer" id="haloMid">
-        <circle class="halo-ring" id="haloRing1" cx="105" cy="105" r="62" stroke="#2a9d8f" stroke-opacity="0.45"/>
-        <circle class="halo-ring" id="haloRing2" cx="105" cy="105" r="50" stroke="#2a9d8f" stroke-opacity="0.35" stroke-dasharray="2 6"/>
+      <g class="layer" id="moonBody" filter="url(#moonBlur)">
+        <circle cx="105" cy="105" r="58" fill="url(#moonGrad)"/>
       </g>
-      <g class="layer" id="haloCore">
-        <circle class="halo-core" cx="105" cy="105" r="72"/>
+      <g class="layer" id="moonDisc">
+        <circle cx="105" cy="105" r="44" fill="url(#moonGrad)"/>
       </g>
     </svg>
     <div class="time">
@@ -209,11 +216,27 @@
   var startBtn=document.getElementById('startBtn'), resetBtn=document.getElementById('resetBtn');
   var noiseSel=document.getElementById('noiseSel'), noiseVol=document.getElementById('noiseVol');
   var vibChk=document.getElementById('vibChk'), ring=document.getElementById('ring');
-  var haloGradStops=[document.getElementById('hg0'),document.getElementById('hg1'),document.getElementById('hg2')];
-  var haloRings=[document.getElementById('haloRing1'),document.getElementById('haloRing2'),
-                 document.getElementById('haloRing3'),document.getElementById('haloRing4')];
-  var haloOuter=document.getElementById('haloOuter'), haloMid=document.getElementById('haloMid');
-  var haloFillLayer=document.getElementById('haloFillLayer'), haloCore=document.getElementById('haloCore');
+  var moonGradStops=[document.getElementById('mg0'),document.getElementById('mg1'),document.getElementById('mg2')];
+  var moonGlowStops=[document.getElementById('mgg0'),document.getElementById('mgg1'),document.getElementById('mgg2')];
+  var moonRingA=document.getElementById('moonRingA');
+  var moonHalo=document.getElementById('moonHalo'), moonRing=document.getElementById('moonRing');
+  var moonParticles=document.getElementById('moonParticles');
+  var moonBody=document.getElementById('moonBody'), moonDisc=document.getElementById('moonDisc');
+  var sparks=[];
+  (function initSparks(){
+    var NS='http://www.w3.org/2000/svg';
+    for(var i=0;i<18;i++){
+      var a=(i/18)*Math.PI*2, rad=34+Math.random()*30;
+      var c=document.createElementNS(NS,'circle');
+      c.setAttribute('class','moon-spark');
+      c.setAttribute('r',(0.7+Math.random()*1.4).toFixed(2));
+      c.setAttribute('cx',(105+Math.cos(a)*rad).toFixed(2));
+      c.setAttribute('cy',(105+Math.sin(a)*rad).toFixed(2));
+      c.setAttribute('opacity','0');
+      moonParticles.appendChild(c);
+      sparks.push({el:c, ang:a, rad:rad, sp:0.5+Math.random()*0.9, ph:Math.random()*6.28});
+    }
+  })();
 
   var R=92, C=2*Math.PI*R;
   ring.style.strokeDasharray=C;
@@ -341,16 +364,23 @@
   var running=false, last=0, finished=false;
 
   function setHaloScale(s, pr, type){
-    var wobble = 0;
-    if(type==='hold') wobble = Math.sin(Date.now()/680)*0.012;
+    var wobble = (type==='hold') ? Math.sin(Date.now()/780)*0.01 : 0;
     var k = s + wobble;
-    haloCore.style.transform='scale('+(k*0.92).toFixed(3)+')';
-    haloMid.style.transform='scale('+(k*1.04).toFixed(3)+')';
-    haloFillLayer.style.transform='scale('+(k*1.12).toFixed(3)+')';
-    haloOuter.style.transform='scale('+(k*1.22).toFixed(3)+')';
-    var fade = type==='hold' ? 0.86 : (0.72+0.28*Math.sin(Math.PI*pr));
-    haloOuter.style.opacity=fade.toFixed(3);
-    haloMid.style.opacity=(0.82+0.18*Math.sin(Math.PI*pr)).toFixed(3);
+    moonDisc.style.transform='scale('+(k*0.94).toFixed(3)+')';
+    moonBody.style.transform='scale('+(k*1.06).toFixed(3)+')';
+    moonRing.style.transform='scale('+(k*1.2).toFixed(3)+')';
+    moonHalo.style.transform='scale('+(k*1.34).toFixed(3)+')';
+    var breath = type==='hold' ? 0.9 : (0.78+0.22*Math.sin(Math.PI*pr));
+    moonHalo.style.opacity=(breath*0.95).toFixed(3);
+    moonRing.style.opacity=(0.55+0.45*Math.sin(Math.PI*pr)).toFixed(3);
+    var t=Date.now()/1000;
+    for(var i=0;i<sparks.length;i++){
+      var sp=sparks[i];
+      var drift=(Math.sin(t*sp.sp+sp.ph)+1)/2;
+      var op=(type==='hold') ? 0.12 : (0.06+0.34*drift*Math.sin(Math.PI*pr));
+      sp.el.setAttribute('opacity',op.toFixed(3));
+      sp.el.setAttribute('r',(0.6+1.3*drift).toFixed(2));
+    }
   }
 
   function phaseColor(t){ return t==='inhale' ? '#2a9d8f' : (t==='exhale' ? '#c08552' : '#7d8b96'); }
@@ -363,17 +393,14 @@
     phaseText.classList.toggle('hold', p.type==='hold');
     var col=phaseColor(p.type);
     ring.style.stroke=col;
-    var op=[0.30,0.10,0], rop=[0.45,0.35,0.18,0.24];
-    haloGradStops[0].setAttribute('stop-color',col);
-    haloGradStops[1].setAttribute('stop-color',col);
-    haloGradStops[2].setAttribute('stop-color',col);
-    haloGradStops[0].setAttribute('stop-opacity',op[0]);
-    haloGradStops[1].setAttribute('stop-opacity',op[1]);
-    haloGradStops[2].setAttribute('stop-opacity',op[2]);
-    for(var r=0;r<haloRings.length;r++){
-      haloRings[r].setAttribute('stroke',col);
-      haloRings[r].setAttribute('stroke-opacity',rop[r]);
+    var warm = (p.type==='exhale');
+    var core = warm ? ['#fff8f1','#f6e3d2','#d9b89b'] : ['#fbfdff','#dfeafa','#a9c6e8'];
+    var glow = warm ? ['#f6e6d8','#e6cdb5','#cfae90'] : ['#dbe9ff','#bcd4f2','#9dbfe6'];
+    for(var i=0;i<3;i++){
+      moonGradStops[i].setAttribute('stop-color',core[i]);
+      moonGlowStops[i].setAttribute('stop-color',glow[i]);
     }
+    moonRingA.setAttribute('stroke', warm ? '#e9d3bf' : '#cfe0f6');
     if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
 
