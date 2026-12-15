@@ -56,13 +56,11 @@
     fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
     transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
   }
-  .breath-circle {
-    position: absolute; left: 50%; top: 50%; width: 140px; height: 140px;
-    margin: -70px 0 0 -70px; border-radius: 50%;
-    background: var(--accent-soft); border: 2px solid var(--accent);
-    transform: scale(0.55); opacity: 0.85; transition: background 0.3s, border-color 0.3s;
-    will-change: transform;
-  }
+  .breath-art { position: absolute; inset: 0; pointer-events: none; }
+  .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
+  .halo-core { fill: url(#haloGrad); }
+  .halo-ring { fill: none; stroke-width: 1.4; }
+  .halo-fill { opacity: 0.9; }
   .time {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; pointer-events: none;
@@ -135,7 +133,29 @@
       <circle class="ring-track" cx="105" cy="105" r="92"></circle>
       <circle class="ring-progress" id="ring" cx="105" cy="105" r="92"></circle>
     </svg>
-    <div class="breath-circle" id="breathCircle"></div>
+    <svg class="breath-art" width="210" height="210" viewBox="0 0 210 210">
+      <defs>
+        <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+          <stop id="hg0" offset="0%" stop-color="#2a9d8f" stop-opacity="0.30"/>
+          <stop id="hg1" offset="55%" stop-color="#2a9d8f" stop-opacity="0.10"/>
+          <stop id="hg2" offset="100%" stop-color="#2a9d8f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g class="layer" id="haloOuter">
+        <circle class="halo-ring" id="haloRing3" cx="105" cy="105" r="86" stroke="#2a9d8f" stroke-opacity="0.18"/>
+        <circle class="halo-ring" id="haloRing4" cx="105" cy="105" r="76" stroke="#2a9d8f" stroke-opacity="0.24"/>
+      </g>
+      <g class="layer" id="haloFillLayer">
+        <circle class="halo-fill" cx="105" cy="105" r="70" fill="url(#haloGrad)"/>
+      </g>
+      <g class="layer" id="haloMid">
+        <circle class="halo-ring" id="haloRing1" cx="105" cy="105" r="62" stroke="#2a9d8f" stroke-opacity="0.45"/>
+        <circle class="halo-ring" id="haloRing2" cx="105" cy="105" r="50" stroke="#2a9d8f" stroke-opacity="0.35" stroke-dasharray="2 6"/>
+      </g>
+      <g class="layer" id="haloCore">
+        <circle class="halo-core" cx="105" cy="105" r="72"/>
+      </g>
+    </svg>
     <div class="time">
       <div class="phase-text" id="phaseText">准备</div>
       <div class="time-num" id="timeNum">0</div>
@@ -189,7 +209,11 @@
   var startBtn=document.getElementById('startBtn'), resetBtn=document.getElementById('resetBtn');
   var noiseSel=document.getElementById('noiseSel'), noiseVol=document.getElementById('noiseVol');
   var vibChk=document.getElementById('vibChk'), ring=document.getElementById('ring');
-  var breathCircle=document.getElementById('breathCircle');
+  var haloGradStops=[document.getElementById('hg0'),document.getElementById('hg1'),document.getElementById('hg2')];
+  var haloRings=[document.getElementById('haloRing1'),document.getElementById('haloRing2'),
+                 document.getElementById('haloRing3'),document.getElementById('haloRing4')];
+  var haloOuter=document.getElementById('haloOuter'), haloMid=document.getElementById('haloMid');
+  var haloFillLayer=document.getElementById('haloFillLayer'), haloCore=document.getElementById('haloCore');
 
   var R=92, C=2*Math.PI*R;
   ring.style.strokeDasharray=C;
@@ -316,6 +340,19 @@
   var phaseIdx=0, phaseElapsed=0, cycleElapsed=0, totalElapsed=0;
   var running=false, last=0, finished=false;
 
+  function setHaloScale(s, pr, type){
+    var wobble = 0;
+    if(type==='hold') wobble = Math.sin(Date.now()/680)*0.012;
+    var k = s + wobble;
+    haloCore.style.transform='scale('+(k*0.92).toFixed(3)+')';
+    haloMid.style.transform='scale('+(k*1.04).toFixed(3)+')';
+    haloFillLayer.style.transform='scale('+(k*1.12).toFixed(3)+')';
+    haloOuter.style.transform='scale('+(k*1.22).toFixed(3)+')';
+    var fade = type==='hold' ? 0.86 : (0.72+0.28*Math.sin(Math.PI*pr));
+    haloOuter.style.opacity=fade.toFixed(3);
+    haloMid.style.opacity=(0.82+0.18*Math.sin(Math.PI*pr)).toFixed(3);
+  }
+
   function phaseColor(t){ return t==='inhale' ? '#2a9d8f' : (t==='exhale' ? '#c08552' : '#7d8b96'); }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
@@ -324,9 +361,19 @@
     phaseText.textContent=finished ? '完成' : phaseName(p.type);
     phaseText.classList.toggle('exhale', p.type==='exhale');
     phaseText.classList.toggle('hold', p.type==='hold');
-    ring.style.stroke=phaseColor(p.type);
-    breathCircle.style.background=p.type==='inhale' ? 'var(--accent-soft)' : (p.type==='exhale' ? 'var(--danger-soft)' : '#eef0f2');
-    breathCircle.style.borderColor=phaseColor(p.type);
+    var col=phaseColor(p.type);
+    ring.style.stroke=col;
+    var op=[0.30,0.10,0], rop=[0.45,0.35,0.18,0.24];
+    haloGradStops[0].setAttribute('stop-color',col);
+    haloGradStops[1].setAttribute('stop-color',col);
+    haloGradStops[2].setAttribute('stop-color',col);
+    haloGradStops[0].setAttribute('stop-opacity',op[0]);
+    haloGradStops[1].setAttribute('stop-opacity',op[1]);
+    haloGradStops[2].setAttribute('stop-opacity',op[2]);
+    for(var r=0;r<haloRings.length;r++){
+      haloRings[r].setAttribute('stroke',col);
+      haloRings[r].setAttribute('stroke-opacity',rop[r]);
+    }
     if(!silent && !finished){ playSeg(p.seg); vibrate(); }
   }
 
@@ -337,7 +384,7 @@
     ring.style.strokeDashoffset=C*(1-ratio);
     if(finished){
       timeNum.textContent='—'; timeLabel.textContent='本次完成';
-      breathCircle.style.transform='scale(0.6)';
+      setHaloScale(0.6,0);
       return;
     }
     timeLabel.textContent = totalMin>0 ? ('本阶段秒数 · 剩 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '本阶段秒数';
@@ -347,7 +394,7 @@
     if(p.type==='inhale') scale=0.55+0.45*pr;
     else if(p.type==='exhale') scale=1-0.45*pr;
     else scale = (phaseIdx>0 && phases[phaseIdx-1].type==='inhale') ? 1 : 0.55;
-    breathCircle.style.transform='scale('+scale.toFixed(3)+')';
+    setHaloScale(scale, pr, p.type);
   }
 
   function finish(){
