@@ -8,7 +8,7 @@
   :root {
     --bg: #f4f5f7; --card: #ffffff; --text: #26303c; --muted: #7b8794;
     --accent: #4a7fb5; --accent-soft: #e8f0f8; --border: #e4e8ec;
-    --danger: #a98852; --danger-soft: #f7f1e6; --exhale: #c9a063; --hold: #7f8b99;
+    --danger: #8574a3; --danger-soft: #f1eef7; --exhale: #9b8bb8; --hold: #7f8b99;
   }
   * { box-sizing: border-box; }
   body {
@@ -377,7 +377,7 @@
     try{ navigator.vibrate(45); }catch(e){}
   }
 
-  var phaseIdx=0, phaseElapsed=0, cycleElapsed=0, totalElapsed=0;
+  var phaseIdx=0, phaseElapsed=0, cycleElapsed=0, totalElapsed=0, count=0;
   var running=false, last=0, finished=false;
 
   function setHaloScale(s, pr, type){
@@ -417,7 +417,7 @@
     }
   }
 
-  function phaseColor(t){ return t==='inhale' ? '#4a7fb5' : (t==='exhale' ? '#c9a063' : '#7f8b99'); }
+  function phaseColor(t){ return t==='inhale' ? '#4a7fb5' : (t==='exhale' ? '#9b8bb8' : '#7f8b99'); }
   function hexRgb(h){
     var n=parseInt(h.slice(1),16);
     return [(n>>16)&255,(n>>8)&255,n&255];
@@ -429,20 +429,20 @@
   // 外圈颜色：随整轮进度做闭环余弦渐变，首尾同色，任何时刻都不跳变
   function ringColorAt(ratio){
     var t=(1-Math.cos(2*Math.PI*ratio))/2;   // 0->1->0 平滑闭环
-    return mixColor('#4a7fb5','#c9a063',t);
+    return mixColor('#4a7fb5','#9b8bb8',t);
   }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
   function onPhaseEnter(silent){
     var p=phases[phaseIdx];
     var warm = (p.type==='exhale');
-    var core = warm ? ['#f7e6c8','#d9bc86','#a08a5f'] : ['#c9dcff','#8fb0ec','#6f95d8'];
+    var core = warm ? ['#ece4f7','#c3b3dd','#8f80ae'] : ['#c9dcff','#8fb0ec','#6f95d8'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
-    skyRing.setAttribute('stroke', warm ? '#d9bf94' : '#9fb6e0');
+    skyRing.setAttribute('stroke', warm ? '#bfb0d8' : '#9fb6e0');
     // 播报交给 render 按阶段变化触发
   }
 
-  var cacheLeft=null, cacheLabel='', cacheColor='';
+  var cacheLeft=null, cacheLabel='', cacheColor='', cacheCount=-1;
   function render(){
     var p=phases[phaseIdx];
     // 阶段文字每帧同步，确保与 phaseIdx 一致
@@ -464,11 +464,14 @@
       setHaloScale(0.6,0);
       return;
     }
+    if(count!==cacheCount){ countNum.textContent=count; cacheCount=count; }
     var pr=Math.max(0,Math.min(1,phaseElapsed/(p.sec*1000)));
     var col=ringColorAt(ratio);
     if(col!==cacheColor){ progressFill.style.background=col; cacheColor=col; }
     var left=Math.max(0,Math.ceil((p.sec*1000-phaseElapsed)/1000));
-    if(left!==cacheLeft){ timeNum.textContent=left; cacheLeft=left; }
+    var mm=Math.floor(left/60), ss=left%60;
+    var tstr=mm+':'+String(ss).padStart(2,'0');
+    if(tstr!==cacheLeft){ timeNum.textContent=tstr; cacheLeft=tstr; }
     var lab = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
     if(lab!==cacheLabel){ timeLabel.textContent=lab; cacheLabel=lab; }
     var scale;
@@ -498,7 +501,7 @@
     while(phaseElapsed>=phases[phaseIdx].sec*1000 && guard++<30){
       phaseElapsed-=phases[phaseIdx].sec*1000;
       phaseIdx=(phaseIdx+1)%phases.length;
-      if(phaseIdx===phases.length-1) count++;   // 完成一轮的最后一个阶段(呼气)时计数
+      if(phaseIdx===0) count++;   // 完成一次完整循环(吸气+呼气)回到起点时计数
       onPhaseEnter(false);
     }
     render();
@@ -523,7 +526,9 @@
     } else {
       running=true; last=performance.now();
       startBtn.textContent='暂停'; startBtn.style.background='var(--exhale)';
-      onPhaseEnter(false); stopTimer(); timerId=setInterval(tick, 50);
+      // 首轮开始主动播当前阶段录音（文字此时可能未变化，render 不会触发）
+      if(phases[phaseIdx] && phases[phaseIdx].seg){ playSeg(phases[phaseIdx].seg); vibrate(); }
+      stopTimer(); timerId=setInterval(tick, 50);
     }
   };
   resetBtn.onclick=function(){ reset(); };
