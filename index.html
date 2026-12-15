@@ -435,9 +435,6 @@
 
   function onPhaseEnter(silent){
     var p=phases[phaseIdx];
-    phaseText.textContent=finished ? '完成' : phaseName(p.type);
-    phaseText.classList.toggle('exhale', p.type==='exhale');
-    phaseText.classList.toggle('hold', p.type==='hold');
     var warm = (p.type==='exhale');
     var core = warm ? ['#f7e6c8','#d9bc86','#a08a5f'] : ['#c9dcff','#8fb0ec','#6f95d8'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
@@ -448,6 +445,13 @@
   var cacheLeft=null, cacheLabel='', cacheColor='';
   function render(){
     var p=phases[phaseIdx];
+    // 阶段文字每帧同步，确保与 phaseIdx 一致
+    var nm = finished ? '完成' : phaseName(p.type);
+    if(phaseText.textContent!==nm){
+      phaseText.textContent=nm;
+      phaseText.classList.toggle('exhale', p.type==='exhale' && !finished);
+      phaseText.classList.toggle('hold', p.type==='hold' && !finished);
+    }
     var totalSec=0; for(var i=0;i<phases.length;i++) totalSec+=phases[i].sec;
     var cycleMs=totalSec*1000; var ratio=Math.max(0,Math.min(1,(cycleElapsed%cycleMs)/cycleMs));
     progressFill.style.width=(ratio*100).toFixed(1)+'%';
