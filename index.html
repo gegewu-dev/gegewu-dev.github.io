@@ -45,16 +45,19 @@
   }
 
   .setting {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    background: var(--accent-soft); border-radius: 12px; padding: 11px 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
   }
-  .setting .seg { display: flex; align-items: center; gap: 4px; }
-  .setting label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .setting .seg {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--accent-soft); border-radius: 10px; padding: 8px 12px;
+  }
+  .setting label { font-size: 13px; color: var(--text); font-weight: 600; white-space: nowrap; }
+  .setting .field { display: flex; align-items: center; gap: 4px; }
   .setting input {
-    width: 44px; padding: 6px 4px; font-size: 14px; text-align: center;
-    border: 1px solid #c3ded8; border-radius: 7px; background: #fff; color: var(--text); outline: none;
+    width: 46px; padding: 6px 4px; font-size: 14px; text-align: center;
+    border: 1px solid #c3d4e4; border-radius: 7px; background: #fff; color: var(--text); outline: none;
   }
-  .setting input:focus { border-color: var(--accent); }
+  .setting input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,127,181,0.12); }
   .setting .unit { font-size: 12px; color: var(--muted); }
 
   /* 呼吸圆 + 圆环 */
@@ -132,10 +135,10 @@
   </div>
 
   <div class="setting">
-    <span class="seg"><label>吸气</label><input id="inhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span>
-    <span class="seg"><label>屏息</label><input id="hold1Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span>
-    <span class="seg"><label>呼气</label><input id="exhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span>
-    <span class="seg"><label>再屏</label><input id="hold2Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span>
+    <span class="seg"><label for="inhaleInput">吸气</label><span class="field"><input id="inhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span></span>
+    <span class="seg"><label for="exhaleInput">呼气</label><span class="field"><input id="exhaleInput" type="number" min="1" max="60" step="1" value="6"><span class="unit">秒</span></span></span>
+    <span class="seg"><label for="hold1Input">吸气后屏息</label><span class="field"><input id="hold1Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span></span>
+    <span class="seg"><label for="hold2Input">呼气后屏息</label><span class="field"><input id="hold2Input" type="number" min="0" max="60" step="1" value="0"><span class="unit">秒</span></span></span>
   </div>
 
   <div class="ring-wrap">
