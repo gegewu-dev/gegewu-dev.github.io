@@ -54,7 +54,7 @@
   .ring-track { fill: none; stroke: #eae8e3; stroke-width: 10; }
   .ring-progress {
     fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round;
-    transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
+    transition: stroke-dashoffset 0.1s linear;
   }
   .breath-art { position: absolute; inset: 0; pointer-events: none; }
   .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
@@ -163,7 +163,7 @@
     <div class="time">
       <div class="phase-text" id="phaseText">准备</div>
       <div class="time-num" id="timeNum">0</div>
-      <div class="time-label" id="timeLabel">本阶段秒数</div>
+      <div class="time-label" id="timeLabel">剩余秒数</div>
     </div>
   </div>
 
@@ -409,6 +409,21 @@
   }
 
   function phaseColor(t){ return t==='inhale' ? '#2a9d8f' : (t==='exhale' ? '#c08552' : '#7d8b96'); }
+  function hexRgb(h){
+    var n=parseInt(h.slice(1),16);
+    return [(n>>16)&255,(n>>8)&255,n&255];
+  }
+  function mixColor(a,b,t){
+    var A=hexRgb(a), B=hexRgb(b);
+    return 'rgb('+Math.round(A[0]+(B[0]-A[0])*t)+','+Math.round(A[1]+(B[1]-A[1])*t)+','+Math.round(A[2]+(B[2]-A[2])*t)+')';
+  }
+  // 外圈颜色：当前阶段色 -> 下一阶段色 连续插值，切换点无跳变
+  function ringColorAt(idx, pr){
+    var cur=phaseColor(phases[idx].type);
+    var nxt=phaseColor(phases[(idx+1)%phases.length].type);
+    var e=pr*pr*(3-2*pr);   // smoothstep，变化柔和
+    return mixColor(cur,nxt,e);
+  }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
   function onPhaseEnter(silent){
@@ -416,8 +431,6 @@
     phaseText.textContent=finished ? '完成' : phaseName(p.type);
     phaseText.classList.toggle('exhale', p.type==='exhale');
     phaseText.classList.toggle('hold', p.type==='hold');
-    var col=phaseColor(p.type);
-    ring.style.stroke=col;
     var warm = (p.type==='exhale');
     var core = warm ? ['#ffe6c8','#d8ad86','#9a7a63'] : ['#c9d8ff','#8fa9ec','#6f8fd8'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
@@ -432,12 +445,15 @@
     ring.style.strokeDashoffset=C*(1-ratio);
     if(finished){
       timeNum.textContent='—'; timeLabel.textContent='本次完成';
+      ring.style.stroke='#2a9d8f';
       setHaloScale(0.6,0);
       return;
     }
-    timeLabel.textContent = totalMin>0 ? ('本阶段秒数 · 剩 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '本阶段秒数';
-    timeNum.textContent=Math.floor(phaseElapsed/1000);
     var pr=Math.max(0,Math.min(1,phaseElapsed/(p.sec*1000)));
+    ring.style.stroke=ringColorAt(phaseIdx, pr);
+    var left=Math.max(0,Math.ceil((p.sec*1000-phaseElapsed)/1000));
+    timeNum.textContent=left;
+    timeLabel.textContent = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
     var scale;
     if(p.type==='inhale') scale=0.55+0.45*pr;
     else if(p.type==='exhale') scale=1-0.45*pr;
