@@ -439,7 +439,7 @@
     var core = warm ? ['#f7e6c8','#d9bc86','#a08a5f'] : ['#c9dcff','#8fb0ec','#6f95d8'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
     skyRing.setAttribute('stroke', warm ? '#d9bf94' : '#9fb6e0');
-    if(!silent && !finished){ playSeg(p.seg); vibrate(); }
+    // 播报交给 render 按阶段变化触发
   }
 
   var cacheLeft=null, cacheLabel='', cacheColor='';
@@ -451,6 +451,8 @@
       phaseText.textContent=nm;
       phaseText.classList.toggle('exhale', p.type==='exhale' && !finished);
       phaseText.classList.toggle('hold', p.type==='hold' && !finished);
+      // 阶段文字变化时播报对应录音（吸气/呼气/屏息）
+      if(!finished && running && p.seg){ playSeg(p.seg); vibrate(); }
     }
     var totalSec=0; for(var i=0;i<phases.length;i++) totalSec+=phases[i].sec;
     var cycleMs=totalSec*1000; var ratio=Math.max(0,Math.min(1,(cycleElapsed%cycleMs)/cycleMs));
