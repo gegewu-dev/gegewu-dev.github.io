@@ -8,7 +8,7 @@
   :root {
     --bg: #f6f8fa; --card: #ffffff; --text: #26303c; --muted: #7b8794;
     --accent: #5aa9e6; --accent-soft: #e8f4fd; --border: #e4e8ec;
-    --danger: #d98b3f; --danger-soft: #fdf0e2; --exhale: #e8a45c; --hold: #7f9dbb;
+    --danger: #2f9e88; --danger-soft: #e6f6f2; --exhale: #4fc4a8; --hold: #7f9dbb;
   }
   * { box-sizing: border-box; }
   body {
@@ -417,7 +417,7 @@
     }
   }
 
-  function phaseColor(t){ return t==='inhale' ? '#5aa9e6' : (t==='exhale' ? '#e8a45c' : '#7f9dbb'); }
+  function phaseColor(t){ return t==='inhale' ? '#5aa9e6' : (t==='exhale' ? '#4fc4a8' : '#7f9dbb'); }
   function hexRgb(h){
     var n=parseInt(h.slice(1),16);
     return [(n>>16)&255,(n>>8)&255,n&255];
@@ -429,16 +429,16 @@
   // 外圈颜色：随整轮进度做闭环余弦渐变，首尾同色，任何时刻都不跳变
   function ringColorAt(ratio){
     var t=(1-Math.cos(2*Math.PI*ratio))/2;   // 0->1->0 平滑闭环
-    return mixColor('#5aa9e6','#e8a45c',t);
+    return mixColor('#5aa9e6','#4fc4a8',t);
   }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
   function onPhaseEnter(silent){
     var p=phases[phaseIdx];
     var warm = (p.type==='exhale');
-    var core = warm ? ['#fff0dc','#f6c896','#d99a5a'] : ['#dcf0ff','#a9d4f5','#7db8e6'];
+    var core = warm ? ['#e0f7f0','#a6e2d2','#5fbfa6'] : ['#dcf0ff','#a9d4f5','#7db8e6'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
-    skyRing.setAttribute('stroke', warm ? '#f6c896' : '#a9d4f5');
+    skyRing.setAttribute('stroke', warm ? '#a6e2d2' : '#a9d4f5');
     // 播报交给 render 按阶段变化触发
   }
 
