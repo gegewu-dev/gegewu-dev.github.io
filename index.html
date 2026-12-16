@@ -6,9 +6,9 @@
 <title>观呼吸冥想</title>
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #26303c; --muted: #7b8794;
-    --accent: #4a7fb5; --accent-soft: #e8f0f8; --border: #e4e8ec;
-    --danger: #3b5a8c; --danger-soft: #eaf0f8; --exhale: #3b5a8c; --hold: #6b86a8;
+    --bg: #f6f8fa; --card: #ffffff; --text: #26303c; --muted: #7b8794;
+    --accent: #5aa9e6; --accent-soft: #e8f4fd; --border: #e4e8ec;
+    --danger: #d98b3f; --danger-soft: #fdf0e2; --exhale: #e8a45c; --hold: #7f9dbb;
   }
   * { box-sizing: border-box; }
   body {
@@ -417,7 +417,7 @@
     }
   }
 
-  function phaseColor(t){ return t==='inhale' ? '#4a7fb5' : (t==='exhale' ? '#3b5a8c' : '#6b86a8'); }
+  function phaseColor(t){ return t==='inhale' ? '#5aa9e6' : (t==='exhale' ? '#e8a45c' : '#7f9dbb'); }
   function hexRgb(h){
     var n=parseInt(h.slice(1),16);
     return [(n>>16)&255,(n>>8)&255,n&255];
@@ -429,16 +429,16 @@
   // 外圈颜色：随整轮进度做闭环余弦渐变，首尾同色，任何时刻都不跳变
   function ringColorAt(ratio){
     var t=(1-Math.cos(2*Math.PI*ratio))/2;   // 0->1->0 平滑闭环
-    return mixColor('#4a7fb5','#3b5a8c',t);
+    return mixColor('#5aa9e6','#e8a45c',t);
   }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
   function onPhaseEnter(silent){
     var p=phases[phaseIdx];
     var warm = (p.type==='exhale');
-    var core = warm ? ['#dbe7f7','#a9c3e6','#7597c4'] : ['#c9dcff','#8fb0ec','#6f95d8'];
+    var core = warm ? ['#fff0dc','#f6c896','#d99a5a'] : ['#dcf0ff','#a9d4f5','#7db8e6'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
-    skyRing.setAttribute('stroke', warm ? '#a9c3e6' : '#9fb6e0');
+    skyRing.setAttribute('stroke', warm ? '#f6c896' : '#a9d4f5');
     // 播报交给 render 按阶段变化触发
   }
 
@@ -469,7 +469,9 @@
     var col=ringColorAt(ratio);
     if(col!==cacheColor){ progressFill.style.background=col; cacheColor=col; }
     var left=Math.max(0,Math.ceil((p.sec*1000-phaseElapsed)/1000));
-    if(left!==cacheLeft){ timeNum.textContent=left; cacheLeft=left; }
+    var mm=Math.floor(left/60), ss=left%60;
+    var tstr=mm+':'+String(ss).padStart(2,'0');
+    if(tstr!==cacheLeft){ timeNum.textContent=tstr; cacheLeft=tstr; }
     var lab = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
     if(lab!==cacheLabel){ timeLabel.textContent=lab; cacheLabel=lab; }
     var scale;
