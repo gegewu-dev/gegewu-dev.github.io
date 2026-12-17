@@ -6,9 +6,9 @@
 <title>观呼吸冥想</title>
 <style>
   :root {
-    --bg: #eaf4fd; --card: #ffffff; --text: #22364a; --muted: #7c93a8;
-    --accent: #4a9fe0; --accent-soft: #e3f2fd; --border: #dceaf5;
-    --danger: #2f6fb5; --danger-soft: #e5f0fb; --exhale: #2f6fb5; --hold: #6b93bb;
+    --bg: #0e1b2e; --card: #15273f; --text: #e8f2ff; --muted: #8fa9c6;
+    --accent: #5eb0ef; --accent-soft: #1c3453; --border: #28405e;
+    --danger: #3f74ac; --danger-soft: #1b3150; --exhale: #4d8ad0; --hold: #7896b8;
   }
   * { box-sizing: border-box; }
   body {
@@ -18,16 +18,16 @@
     color: var(--text); -webkit-font-smoothing: antialiased;
   }
   .app {
-    background: var(--card); border: 2px solid #d0e6f7; border-radius: 30px;
+    background: var(--card); border: 2px solid #2b4a70; border-radius: 30px;
     padding: 26px 32px 24px; width: 440px;
-    box-shadow: 0 14px 0 #d3e7f7, 0 20px 44px rgba(70, 130, 190, 0.14);
+    box-shadow: 0 14px 0 #0a1524, 0 20px 50px rgba(0, 0, 0, 0.45);
   }
   h1 {
     margin: 0 0 18px; font-size: 21px; font-weight: 800; text-align: center;
-    letter-spacing: 1px; color: var(--accent);
+    letter-spacing: 1px; color: #7cc4f5;
   }
-  h1::before { content: '✦ '; color: #8cc6ef; }
-  h1::after { content: ' ✦'; color: #8cc6ef; }
+  h1::before { content: '✦ '; color: #4d8ad0; }
+  h1::after { content: ' ✦'; color: #4d8ad0; }
 
   .section-title { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 8px; letter-spacing: 0.5px; }
 
@@ -35,18 +35,18 @@
   .preset-row { display: flex; gap: 8px; margin-bottom: 10px; }
   .preset-row select, .total-row select, .noise-row select {
     flex: 1; min-width: 0; padding: 10px 30px 10px 12px; font-size: 13px; font-weight: 600;
-    border: 1px solid #bcd8ee; border-radius: 11px;
-    background-color: #fff; color: var(--text); outline: none; cursor: pointer;
+    border: 1px solid #2b4a70; border-radius: 11px;
+    background-color: #1a304c; color: var(--text); outline: none; cursor: pointer;
     appearance: none; -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' fill='none' stroke='%237b8794' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5L6 8.5L10 4.5' fill='none' stroke='%238fa9c6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 10px center;
     box-shadow: inset 0 1px 2px rgba(30,50,80,0.04), 0 1px 2px rgba(30,50,80,0.03);
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .preset-row select:hover, .total-row select:hover, .noise-row select:hover { border-color: #9fc4e4; }
+  .preset-row select:hover, .total-row select:hover, .noise-row select:hover { border-color: #4d8ad0; }
   .preset-row select:focus, .total-row select:focus, .noise-row select:focus {
     border-color: var(--accent);
-    box-shadow: inset 0 1px 2px rgba(30,50,80,0.04), 0 0 0 3px rgba(74,127,181,0.14);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 0 0 3px rgba(94,176,239,0.22);
   }
 
   .setting {
@@ -54,16 +54,16 @@
   }
   .setting .seg {
     display: flex; align-items: center; justify-content: space-between;
-    background: var(--accent-soft); border: 1.5px solid #cfe6f7;
+    background: var(--accent-soft); border: 1.5px solid #2b4a70;
     border-radius: 16px; padding: 9px 13px;
   }
   .setting label { font-size: 13px; color: var(--text); font-weight: 600; white-space: nowrap; }
   .setting .field { display: flex; align-items: center; gap: 4px; }
   .setting input {
     width: 46px; padding: 6px 4px; font-size: 14px; text-align: center;
-    border: 1px solid #b3d3ec; border-radius: 7px; background: #fff; color: var(--text); outline: none;
+    border: 1px solid #335380; border-radius: 7px; background: #0e1b2e; color: var(--text); outline: none;
   }
-  .setting input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,127,181,0.12); }
+  .setting input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(94,176,239,0.2); }
   .setting .unit { font-size: 12px; color: var(--muted); }
 
   /* 呼吸圆 + 圆环 */
@@ -71,16 +71,16 @@
   .breath-art { position: absolute; inset: 0; pointer-events: none; }
   .progress-track {
     width: 180px; height: 8px; margin: 8px auto 0;
-    background: #dceaf5; border-radius: 8px; overflow: hidden;
-    border: 1.5px solid #cfe4f4;
+    background: #223b59; border-radius: 8px; overflow: hidden;
+    border: 1.5px solid #2b4a70;
   }
   .progress-fill {
     width: 0%; height: 100%; border-radius: 6px;
-    background: #4a9fe0; transition: none;
+    background: #5eb0ef; transition: none;
   }
   .breath-art .layer { transform-origin: 105px 105px; will-change: transform; }
   .sky-ring { fill: none; stroke-width: 1.3; }
-  .star-dot { fill: #ffffff; }
+  .star-dot { fill: #dfeaff; }
   .time {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; pointer-events: none;
@@ -106,8 +106,8 @@
   }
   .controls button:hover { transform: translateY(-1px); }
   .controls button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.10); }
-  .btn-main { background: var(--accent); color: #fff; border-color: #3d8ecb !important; }
-  .btn-reset { background: var(--danger-soft); color: var(--danger); border-color: #bfd8ef !important; }
+  .btn-main { background: var(--accent); color: #0b1c33; border-color: #3d8ecb !important; }
+  .btn-reset { background: var(--danger-soft); color: var(--danger); border-color: #2b4a70 !important; }
 
   .noise-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   .noise-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -154,9 +154,9 @@
     <svg class="breath-art" width="210" height="210" viewBox="0 0 210 210">
       <defs>
         <radialGradient id="skyGrad" cx="45%" cy="40%" r="62%">
-          <stop offset="0%" stop-color="#7cc4f5"/>
-          <stop offset="58%" stop-color="#4a9fe0"/>
-          <stop offset="100%" stop-color="#2f7fc4"/>
+          <stop offset="0%" stop-color="#294f7d"/>
+          <stop offset="58%" stop-color="#173458"/>
+          <stop offset="100%" stop-color="#0b1c33"/>
         </radialGradient>
         <radialGradient id="nebulaGrad" cx="50%" cy="50%" r="50%">
           <stop id="ng0" offset="0%" stop-color="#d9efff" stop-opacity="0.50"/>
@@ -426,7 +426,7 @@
     }
   }
 
-  function phaseColor(t){ return t==='inhale' ? '#6cb8f0' : (t==='exhale' ? '#2f6fb5' : '#6b93bb'); }
+  function phaseColor(t){ return t==='inhale' ? '#5eb0ef' : (t==='exhale' ? '#4d8ad0' : '#7896b8'); }
   function hexRgb(h){
     var n=parseInt(h.slice(1),16);
     return [(n>>16)&255,(n>>8)&255,n&255];
@@ -438,16 +438,16 @@
   // 外圈颜色：随整轮进度做闭环余弦渐变，首尾同色，任何时刻都不跳变
   function ringColorAt(ratio){
     var t=(1-Math.cos(2*Math.PI*ratio))/2;   // 0->1->0 平滑闭环
-    return mixColor('#6cb8f0','#2f6fb5',t);
+    return mixColor('#5eb0ef','#4d8ad0',t);
   }
   function phaseName(t){ return t==='inhale' ? '吸气' : (t==='exhale' ? '呼气' : '屏息'); }
 
   function onPhaseEnter(silent){
     var p=phases[phaseIdx];
     var warm = (p.type==='exhale');
-    var core = warm ? ['#cfe2f7','#93b8e0','#5c8dc4'] : ['#d9efff','#a9d2f5','#7cb6e8'];
+    var core = warm ? ['#bcd6f0','#80aede','#4d8ad0'] : ['#8fc4f0','#5eb0ef','#3f8fd0'];
     for(var i=0;i<3;i++) nebulaStops[i].setAttribute('stop-color',core[i]);
-    skyRing.setAttribute('stroke', warm ? '#93b8e0' : '#a9d2f5');
+    skyRing.setAttribute('stroke', warm ? '#80aede' : '#5eb0ef');
     // 播报交给 render 按阶段变化触发
   }
 
@@ -469,7 +469,7 @@
     if(finished){
       if(cacheLeft!=='—'){ timeNum.textContent='—'; cacheLeft='—'; }
       if(cacheLabel!=='本次完成'){ timeLabel.textContent='本次完成'; cacheLabel='本次完成'; }
-      if(cacheColor!=='#4a9fe0'){ progressFill.style.background='#4a9fe0'; cacheColor='#4a9fe0'; }
+      if(cacheColor!=='#5eb0ef'){ progressFill.style.background='#5eb0ef'; cacheColor='#5eb0ef'; }
       setHaloScale(0.6,0);
       return;
     }
@@ -478,9 +478,8 @@
     var col=ringColorAt(ratio);
     if(col!==cacheColor){ progressFill.style.background=col; cacheColor=col; }
     var left=Math.max(0,Math.ceil((p.sec*1000-phaseElapsed)/1000));
-    var mm=Math.floor(left/60), ss=left%60;
-    var tstr=mm+':'+String(ss).padStart(2,'0');
-    if(tstr!==cacheLeft){ timeNum.textContent=tstr; cacheLeft=tstr; }
+    var mins=(left/60).toFixed(2);
+    if(mins!==cacheLeft){ timeNum.textContent=mins; cacheLeft=mins; }
     var lab = totalMin>0 ? ('剩余 '+Math.max(0,Math.ceil((totalMin*60000-totalElapsed)/1000))+'s') : '剩余秒数';
     if(lab!==cacheLabel){ timeLabel.textContent=lab; cacheLabel=lab; }
     var scale;
@@ -495,7 +494,7 @@
     startBtn.textContent='开始'; startBtn.style.background='var(--accent)';
     try{ audio.pause(); }catch(e){}
     phaseText.textContent='完成'; phaseText.classList.remove('exhale','hold');
-    progressFill.style.background='#4a9fe0'; progressFill.style.width='100%';
+    progressFill.style.background='#5eb0ef'; progressFill.style.width='100%';
     onPhaseEnter(true);
     render();
   }
